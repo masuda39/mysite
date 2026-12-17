@@ -17,16 +17,16 @@
 
 ### 2.1 動作モード別の目標電圧・制御割り当て表
 
-基準となる目標出力電圧（コンバータ出力端）を $V_{\text{target}}$、パススルー時の4相降圧段の導通電圧ドロップ（FETオン抵抗＋インダクタDCR＋センス抵抗の4並列合成約 $4.3\text{m}\Omega \times I_{\text{out}}$）を $\Delta V_{\text{PT}}$ と定義します。
+基準となる目標出力電圧（コンバータ出力端）を $V_{\mathrm{target}}$、パススルー時の4相降圧段の導通電圧ドロップ（FETオン抵抗＋インダクタDCR＋センス抵抗の4並列合成約 $4.3\,\mathrm{m\Omega} \times I_{\mathrm{out}}$）を $\Delta V_{\mathrm{PT}}$ と定義します。
 
-$$V_{\text{target}} = V_{\text{set}} + I_{\text{out}} \times R_{\text{cable}} \quad (R_{\text{cable}} = 10\text{m}\Omega)$$
+$$V_{\mathrm{target}} = V_{\mathrm{set}} + I_{\mathrm{out}} \times R_{\mathrm{cable}} \quad (R_{\mathrm{cable}} = 10\,\mathrm{m\Omega})$$
 
-| 制御ステート | 出力電圧設定 ($V_{\text{set}}$) | 2段目 LLC 動作モード・目標 ($V_{\text{ref\_LLC}}$) | 3段目 4相降圧 動作モード・目標 ($V_{\text{ref\_Buck}}$) | 電圧制御マスタ |
+| 制御ステート | 出力電圧設定 ($V_{\mathrm{set}}$) | 2段目 LLC 動作モード・目標 ($V_{\mathrm{ref,LLC}}$) | 3段目 4相降圧 動作モード・目標 ($V_{\mathrm{ref,Buck}}$) | 電圧制御マスタ |
 | :--- | :--- | :--- | :--- | :--- |
-| **State 1：通常降圧** | $18.0\text{V} \sim 45.0\text{V}$ | **DCX固定周波数動作** ($f_r$)<br>出力 約 $49.0\text{V}$（PFCリップルあり） | **4相PCMCスイッチング**<br>目標：$V_{\text{target}}$ | **3段目（降圧）** |
-| **State 2：PT移行中** | $45.0\text{V} \to 48.0\text{V}$ | **狭帯域PFM負帰還 ON**<br>目標：$V_{\text{target}} + \Delta V_{\text{PT}} + \mathbf{0.30\text{V}} \to V_{\text{target}}$ | **ランプ上昇 $\to$ `ITH` 上限飽和**<br>目標：$V_{\text{target}} \to V_{\text{target}} + \mathbf{0.30\text{V}}$ | 降圧 $\to$ **LLCへ移譲** |
-| **State 3：PT定常** | $48.0\text{V}$ | **狭帯域PFM負帰還 ON**<br>目標：$V_{\text{target}}$（`Vo2` 検出） | **100%常時オン（スイッチング停止）**<br>`ITH` 上限クランプ・PI積分固定 | **2段目（LLC）** |
-| **State 4：降圧復帰中** | $48.0\text{V} \to 45.0\text{V}$ 以下 | **ヘッドルーム再確保 $\to$ DCX復帰**<br>目標：$V_{\text{target}} + \Delta V_{\text{PT}} + \mathbf{0.30\text{V}} \to$ DCX | **PIプリロード $\to$ スイッチング再開**<br>目標：$V_{\text{target}} \to$ 新指令値 | LLC $\to$ **降圧へ返還** |
+| **State 1：通常降圧** | $18.0\,\mathrm{V} \sim 45.0\,\mathrm{V}$ | **DCX固定周波数動作** ($f_r$)<br>出力 約 $49.0\,\mathrm{V}$（PFCリップルあり） | **4相PCMCスイッチング**<br>目標：$V_{\mathrm{target}}$ | **3段目（降圧）** |
+| **State 2：PT移行中** | $45.0\,\mathrm{V} \to 48.0\,\mathrm{V}$ | **狭帯域PFM負帰還 ON**<br>目標：$V_{\mathrm{target}} + \Delta V_{\mathrm{PT}} + 0.30\,\mathrm{V} \to V_{\mathrm{target}}$ | **ランプ上昇 $\to$ `ITH` 上限飽和**<br>目標：$V_{\mathrm{target}} \to V_{\mathrm{target}} + 0.30\,\mathrm{V}$ | 降圧 $\to$ **LLCへ移譲** |
+| **State 3：PT定常** | $48.0\,\mathrm{V}$ | **狭帯域PFM負帰還 ON**<br>目標：$V_{\mathrm{target}}$（`Vo2` 検出） | **100%常時オン（スイッチング停止）**<br>`ITH` 上限クランプ・PI積分固定 | **2段目（LLC）** |
+| **State 4：降圧復帰中** | $48.0\,\mathrm{V} \to 45.0\,\mathrm{V}$ 以下 | **ヘッドルーム再確保 $\to$ DCX復帰**<br>目標：$V_{\mathrm{target}} + \Delta V_{\mathrm{PT}} + 0.30\,\mathrm{V} \to \mathrm{DCX}$ | **PIプリロード $\to$ スイッチング再開**<br>目標：$V_{\mathrm{target}} \to$ 新指令値 | LLC $\to$ **降圧へ返還** |
 
 ---
 
@@ -34,16 +34,16 @@ $$V_{\text{target}} = V_{\text{set}} + I_{\text{out}} \times R_{\text{cable}} \q
 
 #### 主要タイミングポイント（定格 31.25A 負荷時の例）
 
-| 時刻 ($t$) | イベント・状態遷移 | $V_{\text{set}}$ [V] | $V_{\text{ref\_LLC}}$ [V] | $V_{\text{ref\_Buck}}$ [V] | 実出力 $V_{\text{o2}}$ [V] | LTC7810 `ITH` [V] | 制御マスタ |
+| 時刻 ($t$) | イベント・状態遷移 | $V_{\mathrm{set}}$ [V] | $V_{\mathrm{ref,LLC}}$ [V] | $V_{\mathrm{ref,Buck}}$ [V] | 実出力 $V_{\mathrm{o2}}$ [V] | LTC7810 `ITH` [V] | 制御マスタ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **0.0 ms** | State 1：通常降圧定常 | 25.00 | 49.00 (DCX) | 25.60 | 25.60 | 1.25 | 3段目（降圧） |
-| **2.0 ms** | 48V指令受信・昇圧ランプ開始 | 25.00 $\to$ 48.00 | 49.00 (DCX) | 25.60 $\to$ 48.31 | 25.60 $\to$ 48.31 | 1.25 $\to$ 1.85 | 3段目（降圧） |
+| **2.0 ms** | 48V指令受信・昇圧ランプ開始 | $25.00 \to 48.00$ | 49.00 (DCX) | $25.60 \to 48.31$ | $25.60 \to 48.31$ | $1.25 \to 1.85$ | 3段目（降圧） |
 | **2.05 ms** | LLC PFM起動・+0.30V HR確保 | 48.00 | **48.75** (PFM) | 48.31 | 48.31 | 1.85 | 3段目（降圧） |
-| **4.0 ms** | $V_{\text{o2}}$ 到達確認・クロス開始 | 48.00 | 48.75 | 48.31 | 48.31 | 1.85 | 移行開始 |
+| **4.0 ms** | $V_{\mathrm{o2}}$ 到達確認・クロス開始 | 48.00 | 48.75 | 48.31 | 48.31 | 1.85 | 移行開始 |
 | **5.0 ms** | 目標クロス完了・`ITH` 飽和ロック | 48.00 | **48.31** (PFM) | **48.61** | 48.31 | **2.40** (Lock) | **2段目（LLC）** |
-| **10.0 ms** | 25V指令受信・`ITH` プリロード | 48.00 $\to$ 25.00 | 48.31 (PFM) | 48.61 $\to$ 48.31 | 48.31 | 2.40 $\to$ **1.85** | 移行開始 |
+| **10.0 ms** | 25V指令受信・`ITH` プリロード | $48.00 \to 25.00$ | 48.31 (PFM) | $48.61 \to 48.31$ | 48.31 | $2.40 \to \mathbf{1.85}$ | 移行開始 |
 | **10.05 ms** | LLC HR再確保・スイッチング再開 | 25.00 | **48.75** (PFM) | 48.31 | 48.31 | 1.85 | **3段目（降圧）** |
-| **11.3 ms** | $V_{\text{o2}} < 45.0\text{V}$ 通過・DCX復帰 | 25.00 | **49.00** (DCX) | 45.60 $\to$ 25.60 | 45.60 $\to$ 25.60 | 1.85 $\to$ 1.25 | 3段目（降圧） |
+| **11.3 ms** | $V_{\mathrm{o2}} < 45.0\,\mathrm{V}$ 通過・DCX復帰 | 25.00 | **49.00** (DCX) | $45.60 \to 25.60$ | $45.60 \to 25.60$ | $1.85 \to 1.25$ | 3段目（降圧） |
 | **13.0 ms** | State 1：通常降圧完了 | 25.00 | 49.00 (DCX) | 25.60 | 25.60 | 1.25 | 3段目（降圧） |
 
 ```mermaid
@@ -65,36 +65,36 @@ stateDiagram-v2
 
 ## 3. 詳細切り替え手順（ファームウェア実装アルゴリズム）
 
-### 3.1 降圧モード $\to$ パススルーモード移行手順（CAN指令 $V_{\text{set}} > 47.5\text{V}$ 受信時）
+### 3.1 降圧モード $\to$ パススルーモード移行手順（CAN指令 $V_{\mathrm{set}} > 47.5\,\mathrm{V}$ 受信時）
 
-1. **Step 1：降圧ランプアップとLLCのPFM起動（$t = 0 \sim 2.0\text{ms}$）**
-   * 降圧側の目標電圧 $V_{\text{ref\_Buck}}$ を現在の電圧から $V_{\text{target}}$（$48.0\text{V} + I_{\text{out}} R_{\text{cable}}$）へ向けてランプ上昇させます（スルーレート目安：$10\text{V/ms}$）。
+1. **Step 1：降圧ランプアップとLLCのPFM起動（$t = 0 \sim 2.0\,\mathrm{ms}$）**
+   * 降圧側の目標電圧 $V_{\mathrm{ref,Buck}}$ を現在の電圧から $V_{\mathrm{target}}$（$48.0\,\mathrm{V} + I_{\mathrm{out}} R_{\mathrm{cable}}$）へ向けてランプ上昇させます（スルーレート目安：$10\,\mathrm{V/ms}$）。
    * 同時に、2段目LLCをDCX固定周波数動作から **狭帯域PFM負帰還モード** へ切り替え、LLC側の目標電圧を以下のように設定します（**+0.30V ヘッドルーム確保**）。
-   $$V_{\text{ref\_LLC}} = V_{\text{target}} + \Delta V_{\text{PT}} + 0.30\text{V} \quad (\text{定格31.25A時：約 } 48.75\text{V})$$
-   * **確認条件：** `Vo2` が $V_{\text{target}} - 0.05\text{V}$ 以内に到達していること。
-2. **Step 2：目標値のクロスによる制御権移譲（$t = 2.0 \sim 3.0\text{ms}$）**
-   * $1.0\text{ms}$ のランプ時間で、LLCと降圧の目標電圧を同時にクロスさせます。
-     * **LLC目標値：** $V_{\text{target}} + \Delta V_{\text{PT}} + 0.30\text{V} \;\longrightarrow\; V_{\text{target}}$（フィードバック検出点を降圧出口 `Vo2` に設定することで、$\Delta V_{\text{PT}}$ を自動補償）
-     * **降圧目標値：** $V_{\text{target}} \;\longrightarrow\; V_{\text{target}} + 0.30\text{V}$
-3. **Step 3：サイクルスキップ帯の突破と `ITH` ロック（$t = 3.0\text{ms} \sim$）**
-   * $V_{\text{ref\_Buck}} > V_{\text{o2}}$ となるため、降圧側PI制御器の誤差がプラスになり、`ITH` 電圧が急速に上昇します。
+   $$V_{\mathrm{ref,LLC}} = V_{\mathrm{target}} + \Delta V_{\mathrm{PT}} + 0.30\,\mathrm{V} \quad (\text{定格} 31.25\,\mathrm{A}\text{時：約 } 48.75\,\mathrm{V})$$
+   * **確認条件：** `Vo2` が $V_{\mathrm{target}} - 0.05\,\mathrm{V}$ 以内に到達していること。
+2. **Step 2：目標値のクロスによる制御権移譲（$t = 2.0 \sim 3.0\,\mathrm{ms}$）**
+   * $1.0\,\mathrm{ms}$ のランプ時間で、LLCと降圧の目標電圧を同時にクロスさせます。
+     * **LLC目標値：** $V_{\mathrm{target}} + \Delta V_{\mathrm{PT}} + 0.30\,\mathrm{V} \longrightarrow V_{\mathrm{target}}$（フィードバック検出点を降圧出口 `Vo2` に設定することで、$\Delta V_{\mathrm{PT}}$ を自動補償）
+     * **降圧目標値：** $V_{\mathrm{target}} \longrightarrow V_{\mathrm{target}} + 0.30\,\mathrm{V}$
+3. **Step 3：サイクルスキップ帯の突破と `ITH` ロック（$t = 3.0\,\mathrm{ms} \sim$）**
+   * $V_{\mathrm{ref,Buck}} > V_{\mathrm{o2}}$ となるため、降圧側PI制御器の誤差がプラスになり、`ITH` 電圧が急速に上昇します。
    * LTC7810のデューティ比が $97\% \to 100\%$ へ一気に広がり、内蔵チャージポンプによるハイサイド100%常時オンへ移行します。
-   * **`ITH` が上限クランプ値（$2.40\text{V}$ 相当）に到達した瞬間**、MCU内部の `PT_EN` フラグを `1` にセットし、**降圧側PI制御器の積分項を上限値でフリーズ（演算停止）** します。
+   * **`ITH` が上限クランプ値（$2.40\,\mathrm{V}$ 相当）に到達した瞬間**、MCU内部の `PT_EN` フラグを `1` にセットし、**降圧側PI制御器の積分項を上限値でフリーズ（演算停止）** します。
 
 ---
 
-### 3.2 パススルーモード $\to$ 降圧モード復帰手順（CAN指令 $V_{\text{set}} \le 47.0\text{V}$ 受信時）
+### 3.2 パススルーモード $\to$ 降圧モード復帰手順（CAN指令 $V_{\mathrm{set}} \le 47.0\,\mathrm{V}$ 受信時）
 
-1. **Step 1：降圧側PI積分器のプリロードと目標値整合（$t = 0\text{ms}$）**
-   * いきなり $V_{\text{ref\_Buck}}$ を下げると、`ITH` が下がりきるまでの遅延で電圧変動が生じるため、まず現在の出力電圧 $V_{\text{o2}}$ に釣り合うデューティ比（約98.5%）相当の `ITH` 電圧（$V_{\text{ITH\_pre}}$）をPI積分器へ代入（プリロード）します。
-   $$V_{\text{ITH\_pre}} = V_{\text{ITH\_zero}} + K_{\text{sense}} \cdot \frac{I_{\text{out}}}{4} + K_{\text{slope}} \cdot \frac{V_{\text{o2}}}{V_{\text{in\_LLC}}}$$
-   * 同時に、降圧側目標値を $V_{\text{ref\_Buck}} = V_{\text{o2}}$ に設定し、`PT_EN` フラグを `0` に戻してPI演算を再開します。
-2. **Step 2：LLC側のヘッドルーム再確保（$t = 0 \sim 1.0\text{ms}$）**
-   * LLC側の目標電圧を $1.0\text{ms}$ かけて $V_{\text{o2}} + \Delta V_{\text{PT}} + 0.30\text{V}$（約 $48.75\text{V}$）へ引き上げます。
+1. **Step 1：降圧側PI積分器のプリロードと目標値整合（$t = 0\,\mathrm{ms}$）**
+   * いきなり $V_{\mathrm{ref,Buck}}$ を下げると、`ITH` が下がりきるまでの遅延で電圧変動が生じるため、まず現在の出力電圧 $V_{\mathrm{o2}}$ に釣り合うデューティ比（約98.5%）相当の `ITH` 電圧（$V_{\mathrm{ITH,pre}}$）をPI積分器へ代入（プリロード）します。
+   $$V_{\mathrm{ITH,pre}} = V_{\mathrm{ITH,zero}} + K_{\mathrm{sense}} \cdot \frac{I_{\mathrm{out}}}{4} + K_{\mathrm{slope}} \cdot \frac{V_{\mathrm{o2}}}{V_{\mathrm{in,LLC}}}$$
+   * 同時に、降圧側目標値を $V_{\mathrm{ref,Buck}} = V_{\mathrm{o2}}$ に設定し、`PT_EN` フラグを `0` に戻してPI演算を再開します。
+2. **Step 2：LLC側のヘッドルーム再確保（$t = 0 \sim 1.0\,\mathrm{ms}$）**
+   * LLC側の目標電圧を $1.0\,\mathrm{ms}$ かけて $V_{\mathrm{o2}} + \Delta V_{\mathrm{PT}} + 0.30\,\mathrm{V}$（約 $48.75\,\mathrm{V}$）へ引き上げます。
    * 入力電圧（LLC出力）が上昇すると、降圧側は自然に100%オンから離脱し、電圧段差なく通常の4相PCMCスイッチングを再開します。
-3. **Step 3：降圧ランプダウンとLLCのDCX復帰（$t = 1.0\text{ms} \sim$）**
-   * 4相降圧のスイッチング再開を確認後、$V_{\text{ref\_Buck}}$ を新しい指令値（例：$25.60\text{V}$）へ向けてランプダウンさせます（スルーレート目安：$10\text{V/ms}$）。
-   * 出力電圧 `Vo2` が **$45.0\text{V}$ を下回った時点** で、2段目LLCのPFM負帰還をオフにし、高効率な **DCX固定周波数動作（$f_r$）** へ戻します。
+3. **Step 3：降圧ランプダウンとLLCのDCX復帰（$t = 1.0\,\mathrm{ms} \sim$）**
+   * 4相降圧のスイッチング再開を確認後、$V_{\mathrm{ref,Buck}}$ を新しい指令値（例：$25.60\,\mathrm{V}$）へ向けてランプダウンさせます（スルーレート目安：$10\,\mathrm{V/ms}$）。
+   * 出力電圧 `Vo2` が **$45.0\,\mathrm{V}$ を下回った時点** で、2段目LLCのPFM負帰還をオフにし、高効率な **DCX固定周波数動作（$f_r$）** へ戻します。
 
 ---
 
@@ -102,18 +102,18 @@ stateDiagram-v2
 
 ### 4.1 LTC7810 `ITH` 直接ドライブ・インターフェース定数
 
-MCUのDAC出力（$0 \sim 3.3\text{V}$）からLTC7810の `ITH` ピン（有効制御レンジ $0.8\text{V} \sim 2.4\text{V}$）を駆動する際の設計仕様です。
+MCUのDAC出力（$0 \sim 3.3\,\mathrm{V}$）からLTC7810の `ITH` ピン（有効制御レンジ $0.8\,\mathrm{V} \sim 2.4\,\mathrm{V}$）を駆動する際の設計仕様です。
 
 | 項目 | 設計仕様・定数 | 根拠・注意事項 |
 | :--- | :--- | :--- |
-| **VFB1 / VFB2 端子処理** | GNDへ直接接続（または $1\text{k}\Omega$ プルダウン） | 内部エラーアンプ（$g_m$ アンプ）の反転入力を0Vに固定し、内部アンプをソース飽和させることで外部からの `ITH` 電圧支配を容易にする。 |
-| **DAC $\to$ `ITH` 分圧・レベルシフト** | 分圧比 $0.73$（例：直列 $1.2\text{k}\Omega$ ＋ プルダウン $3.3\text{k}\Omega$） | DAC $0 \sim 3.3\text{V}$ を `ITH` $0 \sim 2.41\text{V}$ にマッピング。$0.8\text{V}$ 以下でスイッチング完全停止（ゼロ電流）、$2.4\text{V}$ で最大ピーク電流（OCP 80A）および100% PT飽和。 |
+| **VFB1 / VFB2 端子処理** | GNDへ直接接続（または $1\,\mathrm{k\Omega}$ プルダウン） | 内部エラーアンプ（$g_m$ アンプ）の反転入力を0Vに固定し、内部アンプをソース飽和させることで外部からの `ITH` 電圧支配を容易にする。 |
+| **DAC $\to$ `ITH` 分圧・レベルシフト** | 分圧比 $0.73$（例：直列 $1.2\,\mathrm{k\Omega}$ ＋ プルダウン $3.3\,\mathrm{k\Omega}$） | DAC $0 \sim 3.3\,\mathrm{V}$ を `ITH` $0 \sim 2.41\,\mathrm{V}$ にマッピング。$0.8\,\mathrm{V}$ 以下でスイッチング完全停止（ゼロ電流）、$2.4\,\mathrm{V}$ で最大ピーク電流（OCP 80A）および100% PT飽和。 |
 | **フェイルセーフ遮断回路** | `RUN1 / RUN2` ピンにNch MOSFETプルダウン配置 | MCUウォッチドッグ異常や過電圧検出時にハードウェアで `RUN` ピンをLowにし、即座に4相ゲートを遮断する。 |
-| **ブートストラップダイオード** | 高耐圧・低リーク品（例：**BAS21**, $V_R=250\text{V}$, $I_R < 50\text{nA}$） | 100%パススルー中は内蔵チャージポンプ（数十$\mu\text{A}$）のみでハイサイドゲートを維持するため、逆リークの大きいショットキーダイオードは使用不可。 |
+| **ブートストラップダイオード** | 高耐圧・低リーク品（例：**BAS21**, $V_R = 250\,\mathrm{V}$, $I_R < 50\,\mathrm{nA}$） | 100%パススルー中は内蔵チャージポンプ（数十 $\mu\mathrm{A}$）のみでハイサイドゲートを維持するため、逆リークの大きいショットキーダイオードは使用不可。 |
 
 ### 4.2 異常時フェイルセーフ（自動PT離脱条件）
 
-パススルー動作中（State 3）にAC入力低下やPFC電圧ドロップが発生した場合、LLCが $48.3125\text{V}$ を維持できなくなります。以下の条件を監視し、安全に降圧モードへ退避させます。
+パススルー動作中（State 3）にAC入力低下やPFC電圧ドロップが発生した場合、LLCが $48.3125\,\mathrm{V}$ を維持できなくなります。以下の条件を監視し、安全に降圧モードへ退避させます。
 
-* **強制PT解除条件：** `Vo2` が目標値 $V_{\text{target}}$ より **$0.50\text{V}$ 以上低下** した状態が **$2.0\text{ms}$ 継続** した場合。
-* **退避アクション：** CAN通信で上位コントローラへ「入力低電圧による出力ディレーティング警告」を送信し、出力指令を強制的に $45.0\text{V}$ 以下（State 1 降圧モード）へ切り替えて安定した定電圧出力を維持します。
+* **強制PT解除条件：** `Vo2` が目標値 $V_{\mathrm{target}}$ より **$0.50\,\mathrm{V}$ 以上低下** した状態が **$2.0\,\mathrm{ms}$ 継続** した場合。
+* **退避アクション：** CAN通信で上位コントローラへ「入力低電圧による出力ディレーティング警告」を送信し、出力指令を強制的に $45.0\,\mathrm{V}$ 以下（State 1 降圧モード）へ切り替えて安定した定電圧出力を維持します。
